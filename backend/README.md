@@ -23,6 +23,8 @@ Demo accounts use the password `password123`; for example,
 `poster@skillfit.test` owns the sample job posts and
 `ayesha@skillfit.test` has sample skills, applications, sessions, and credits.
 The admin panel is at `/admin` and the user panel is at `/dashboard`.
+Signed-in users can edit their name, email, phone number, address/location, and bio from `/profile`. Email and password changes require the current password; passwords are stored as bcrypt hashes. The API endpoint is `PATCH /api/auth/me`.
+The existing `users` table already includes the `name`, `email`, `password`, `phone`, `location`, and `bio` columns in the initial migration, so profile editing does not require an additional SQL migration.
 Admin demo login: `admin@skillfit.test` / `password123`.
 User demo login: `ayesha@skillfit.test` / `password123`.
 Demo seed accounts are blocked when `NODE_ENV=production`.

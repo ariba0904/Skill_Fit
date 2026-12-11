@@ -11,6 +11,7 @@ import Search from './pages/Search'
 import Category from './pages/Category'
 import Login from './pages/Login'
 import Dashboard from './pages/Dashboard'
+import Profile from './pages/Profile'
 import AdminDashboard from './pages/AdminDashboard'
 import JobDetail from './pages/JobDetail'
 import NotFound from './pages/NotFound'
@@ -36,6 +37,7 @@ export default function App() {
           <Route path="/jobs/:id" element={<JobDetail lang={lang} />} />
           <Route path="/jobs/new" element={<RequireAuth><PostJob lang={lang} /></RequireAuth>} />
           <Route path="/dashboard" element={<RequireAuth><Dashboard lang={lang} /></RequireAuth>} />
+          <Route path="/profile" element={<RequireAuth><Profile lang={lang} /></RequireAuth>} />
           <Route path="/admin" element={<RequireAuth role="admin"><AdminDashboard /></RequireAuth>} />
           <Route path="/search" element={<Search lang={lang} />} />
           <Route path="/category/:id" element={<Category lang={lang} />} />

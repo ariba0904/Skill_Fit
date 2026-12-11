@@ -1,7 +1,7 @@
 // [api-patched]
 import { useState } from 'react'
 import { Link, NavLink, useNavigate } from 'react-router-dom'
-import { Menu, X, Search, User, Briefcase, Clock } from 'lucide-react'
+import { Menu, X, Search, User, UserRound, Briefcase, Clock } from 'lucide-react'
 import { useCategories } from '../context/CategoriesContext'
 import { useAuth } from '../context/AuthContext'
 
@@ -71,6 +71,13 @@ export default function Navbar({ lang, setLang }) {
                   <Clock className="w-3.5 h-3.5" />
                   {user.timeCredits}
                 </span>
+                <Link
+                  to="/profile"
+                  className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-medium text-forest-700 hover:bg-forest-50 transition"
+                >
+                  <UserRound className="w-4 h-4" />
+                  {t('Profile', 'প্রোফাইল')}
+                </Link>
                 <Link
                   to="/dashboard"
                   className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-medium text-forest-700 hover:bg-forest-50 transition"
@@ -183,6 +190,11 @@ export default function Navbar({ lang, setLang }) {
           <Link to="/jobs" onClick={() => setOpen(false)} className="block px-3 py-2.5 rounded-lg text-forest-700 hover:bg-cream-200">
             {t('Quick Jobs', 'কুইক জব')}
           </Link>
+          {user && (
+            <Link to="/profile" onClick={() => setOpen(false)} className="block px-3 py-2.5 rounded-lg text-forest-700 hover:bg-cream-200 font-medium">
+              {t('My Profile', 'আমার প্রোফাইল')}
+            </Link>
+          )}
           {user && (
             <Link to="/dashboard" onClick={() => setOpen(false)} className="block px-3 py-2.5 rounded-lg text-forest-700 hover:bg-cream-200 font-medium">
               {t('User Panel', 'ইউজার প্যানেল')}

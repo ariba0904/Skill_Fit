@@ -82,9 +82,81 @@ export const getMe = asyncHandler(async (req, res) => {
 
 export const updateMe = asyncHandler(async (req, res) => {
   const data = {}
-  for (const key of ['name', 'phone', 'location', 'bio']) {
-    if (req.body[key] !== undefined) data[key] = clean(req.body[key])
+  const body = req.body || {}
+  const has = (key) => Object.prototype.hasOwnProperty.call(body, key)
+  const optionalText = (value, field, maxLength) => {
+    if (typeof value !== 'string') throw new AppError(`${field} must be text`, 400)
+    const trimmed = value.trim()
+    if (trimmed.length > maxLength) {
+      throw new AppError(`${field} must be ${maxLength} characters or fewer`, 400)
+    }
+    return trimmed || null
   }
-  const user = await prisma.user.update({ where: { id: req.user.id }, data })
-  res.json({ user: publicUser(user) })
+
+  if (has('name')) {
+    if (typeof body.name !== 'string' || !body.name.trim()) {
+      throw new AppError('Name cannot be empty', 400)
+    }
+    const name = body.name.trim()
+    if (name.length > 80) throw new AppError('Name must be 80 characters or fewer', 400)
+    data.name = name
+  }
+
+  let emailChanged = false
+  if (has('email')) {
+    if (typeof body.email !== 'string' || !body.email.trim()) {
+      throw new AppError('Email cannot be empty', 400)
+    }
+    const email = body.email.trim().toLowerCase()
+    if (email.length > 191 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      throw new AppError('Please provide a valid email address', 400)
+    }
+    emailChanged = email !== req.user.email
+    if (emailChanged) data.email = email
+  }
+
+  if (has('phone')) data.phone = optionalText(body.phone, 'Phone number', 40)
+  if (has('location')) data.location = optionalText(body.location, 'Address / location', 191)
+  if (has('bio')) data.bio = optionalText(body.bio, 'Bio', 500)
+
+  const currentPassword = body.currentPassword
+  const newPassword = body.newPassword
+  if (currentPassword !== undefined && typeof currentPassword !== 'string') {
+    throw new AppError('Current password is invalid', 400)
+  }
+  if (newPassword !== undefined && typeof newPassword !== 'string') {
+    throw new AppError('New password is invalid', 400)
+  }
+
+  const passwordChanged = typeof newPassword === 'string' && newPassword.length > 0
+  if (passwordChanged && newPassword.length < 6) {
+    throw new AppError('New password must be at least 6 characters', 400)
+  }
+
+  // Email and password changes require the account's current password.
+  if (emailChanged || passwordChanged) {
+    if (!currentPassword) {
+      throw new AppError('Enter your current password to change email or password', 400)
+    }
+    const account = await prisma.user.findUnique({
+      where: { id: req.user.id },
+      select: { password: true },
+    })
+    if (!account || !(await bcrypt.compare(currentPassword, account.password))) {
+      throw new AppError('Current password is incorrect', 401)
+    }
+  }
+
+  if (passwordChanged) data.password = await bcrypt.hash(newPassword, 10)
+  if (Object.keys(data).length === 0) {
+    throw new AppError('No profile changes were provided', 400)
+  }
+
+  try {
+    const user = await prisma.user.update({ where: { id: req.user.id }, data })
+    res.json({ user: publicUser(user) })
+  } catch (err) {
+    if (err.code === 'P2002') throw new AppError('This email is already in use', 409)
+    throw err
+  }
 })

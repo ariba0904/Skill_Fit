@@ -34,6 +34,12 @@ export function AuthProvider({ children }) {
     setUser(null)
   }
 
+  const updateProfile = async (profile) => {
+    const d = await api('/auth/me', { method: 'PATCH', body: profile })
+    setUser(d.user)
+    return d.user
+  }
+
   const refreshUser = useCallback(async () => {
     try {
       const d = await api('/auth/me')
@@ -44,7 +50,7 @@ export function AuthProvider({ children }) {
   }, [])
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, register, logout, refreshUser }}>
+    <AuthContext.Provider value={{ user, loading, login, register, logout, refreshUser, updateProfile }}>
       {children}
     </AuthContext.Provider>
   )

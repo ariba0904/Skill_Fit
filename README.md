@@ -22,7 +22,9 @@ Start the app locally and sign in at `/login`.
 
 The admin panel shows live database totals and lets admins enable or disable
 accounts. The user panel shows the signed-in user's jobs, applications, skills,
-sessions, and Time Credit activity. Demo accounts are for local/test use only;
+sessions, and Time Credit activity. Signed-in users can manage their profile
+(name, email, mobile number, address/location, and bio) at `/profile`; email and
+password changes require the current password. Demo accounts are for local/test use only;
 the seed command refuses to run when `NODE_ENV=production`.
 
 ## Local development

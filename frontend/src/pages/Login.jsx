@@ -83,7 +83,7 @@ export default function Login({ lang }) {
                   <input type="tel" className={inputCls} value={form.phone} onChange={set('phone')} />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-forest-700 mb-1.5">{t('Location (optional)', 'এলাকা (ঐচ্ছিক)')}</label>
+                  <label className="block text-sm font-medium text-forest-700 mb-1.5">{t('Address / Location (optional)', 'ঠিকানা / অবস্থান (ঐচ্ছিক)')}</label>
                   <input type="text" className={inputCls} placeholder="Agrabad, Chittagong" value={form.location} onChange={set('location')} />
                 </div>
               </>
